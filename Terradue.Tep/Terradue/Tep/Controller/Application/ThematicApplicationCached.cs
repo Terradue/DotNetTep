@@ -782,7 +782,7 @@ namespace Terradue.Tep
         /// <param name="withUserPrivateApps">If set to <c>true</c> with user private apps.</param>
         /// <param name="withCommunitiesApps">If set to <c>true</c> with communities apps.</param>
         /// <param name="withPublicApps">If set to <c>true</c> with public apps.</param>
-        public void RefreshCachedApps(bool withUserPrivateApps, bool withCommunitiesApps, bool withPublicApps)
+        public void RefreshCachedApps(bool withUserPrivateApps, bool withCommunitiesApps, bool withPublicApps, bool deleteIfUnused = true)
         {
 
             //Get all existing apps
@@ -872,13 +872,16 @@ namespace Terradue.Tep
                 }
             }
 
-            //delete apps not updated
-            foreach (var app in existingApps)
+            // Delete apps not updated
+            if (deleteIfUnused)
             {
-                if (!upIds.Contains(app.Id))
+                foreach (var app in existingApps)
                 {
-                    this.LogInfo(string.Format("RefreshThematicAppsCache -- Delete not updated app '{0}' from domain {1}", app.UId, app.DomainId));
-                    app.Delete();
+                    if (!upIds.Contains(app.Id))
+                    {
+                        this.LogInfo(string.Format("RefreshThematicAppsCache -- Delete not updated app '{0}' from domain {1}", app.UId, app.DomainId));
+                        app.Delete();
+                    }
                 }
             }
             
@@ -889,7 +892,7 @@ namespace Terradue.Tep
         /// Refreshs the cached apps for user.
         /// </summary>
         /// <param name="user">User.</param>
-		public void RefreshCachedAppsForUser(UserTep user)
+		public void RefreshCachedAppsForUser(UserTep user, bool deleteIfUnused = true)
         {
             //Get all existing apps for the user
             EntityList<ThematicApplicationCached> existingApps = new EntityList<ThematicApplicationCached>(context);
@@ -901,13 +904,16 @@ namespace Terradue.Tep
             //will be filled with all updated ids
             List<int> upIds = CreateOrUpdateCachedAppsFromUser(user);
 
-            //delete apps not updated
-            foreach (var app in existingApps)
+            // Delete apps not updated
+            if (deleteIfUnused)
             {
-                if (!upIds.Contains(app.Id))
+                foreach (var app in existingApps)
                 {
-                    this.LogInfo(string.Format("RefreshThematicAppsCache -- Delete not updated app '{0}' from domain {1}", app.UId, app.DomainId));
-                    app.Delete();
+                    if (!upIds.Contains(app.Id))
+                    {
+                        this.LogInfo(string.Format("RefreshThematicAppsCache -- Delete not updated app '{0}' from domain {1}", app.UId, app.DomainId));
+                        app.Delete();
+                    }
                 }
             }
 
@@ -928,7 +934,7 @@ namespace Terradue.Tep
             //will be filled with all updated ids
             List<int> upIds = CreateOrUpdateCachedAppsFromCommunity(community);
 
-            //delete apps not updated
+            // Delete apps not updated
             foreach (var app in existingApps)
             {
                 if (!upIds.Contains(app.Id))
@@ -953,7 +959,7 @@ namespace Terradue.Tep
         /// Refreshs the cached apps for indexes.
         /// </summary>
         /// <param name="indexes">Indexes.</param>
-        public void RefreshCachedAppsForIndexes(List<string> indexes)
+        public void RefreshCachedAppsForIndexes(List<string> indexes, bool deleteIfUnused = true)
         {
             //Get all existing apps
             EntityList<ThematicApplicationCached> existingApps = new EntityList<ThematicApplicationCached>(context);
@@ -972,13 +978,16 @@ namespace Terradue.Tep
                 upIds.AddRange(ids);
             }
 
-            //delete apps not updated
-            foreach (var app in existingApps)
+            // Delete apps not updated
+            if (deleteIfUnused)
             {
-                if (!upIds.Contains(app.Id))
+                foreach (var app in existingApps)
                 {
-                    this.LogInfo(string.Format("RefreshThematicAppsCache -- Delete not updated app '{0}' from index {1}", app.UId, app.Index));
-                    app.Delete();
+                    if (!upIds.Contains(app.Id))
+                    {
+                        this.LogInfo(string.Format("RefreshThematicAppsCache -- Delete not updated app '{0}' from index {1}", app.UId, app.Index));
+                        app.Delete();
+                    }
                 }
             }
         }
